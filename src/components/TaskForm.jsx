@@ -84,14 +84,14 @@ function TaskForm({ editingTask, isSaving, isDisabled, onCancel, onSubmit }) {
 
         <label className="field">
           <span>Статус</span>
-          <select
+       <select
             disabled={isDisabled}
             name="status"
             onChange={handleChange}
             value={values.status}
           >
             <option value="нове">Нове</option>
-            <option value="у процесі">У процесі</option>
+            <option value="в роботі">В роботі</option>
             <option value="виконано">Виконано</option>
           </select>
         </label>
