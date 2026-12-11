@@ -18,8 +18,8 @@ function getErrorMessage(error) {
   return "Сталася неочікувана помилка. Спробуйте ще раз.";
 }
 function sortTasks(tasks) {
-  return [...tasks].sort((first, second) =>
-    (first.deadline ?? "").localeCompare(second.deadline ?? ""),
+  return [...tasks].sort((firstTask, secondTask) =>
+    (firstTask.deadline ?? "").localeCompare(secondTask.deadline ?? ""),
   );
 }
 async function fetchTasks() {
@@ -50,9 +50,9 @@ function App() {
     }
 
     try {
-      const data = await fetchTasks();
+      const fetchedTasks = await fetchTasks();
       setErrorMessage("");
-      setTasks(data);
+      setTasks(fetchedTasks);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     } finally {
@@ -65,27 +65,27 @@ function App() {
       return undefined;
     }
 
-    let active = true;
+    let isSubscriptionActive = true;
     fetchTasks()
-      .then((data) => {
-        if (active) {
-          setTasks(data);
+      .then((fetchedTasks) => {
+        if (isSubscriptionActive) {
+          setTasks(fetchedTasks);
           setErrorMessage("");
         }
       })
       .catch((error) => {
-        if (active) {
+        if (isSubscriptionActive) {
           setErrorMessage(getErrorMessage(error));
         }
       })
       .finally(() => {
-        if (active) {
+        if (isSubscriptionActive) {
           setLoading(false);
         }
       });
 
     return () => {
-      active = false;
+      isSubscriptionActive = false;
     };
   }, []);
 
@@ -98,7 +98,7 @@ function App() {
     setErrorMessage("");
 
     try {
-      const request = editingTask
+      const saveRequest = editingTask
         ? supabase
             .from("tasks")
             .update(taskValues)
@@ -107,7 +107,7 @@ function App() {
             .single()
         : supabase.from("tasks").insert(taskValues).select(TASK_FIELDS).single();
 
-      const { data, error } = await request;
+      const { data: savedTask, error } = await saveRequest;
 
       if (error) {
         throw error;
@@ -115,8 +115,8 @@ function App() {
 
       setTasks((currentTasks) =>
         sortTasks([
-          ...currentTasks.filter((task) => task.id !== data.id),
-          data,
+          ...currentTasks.filter((task) => task.id !== savedTask.id),
+          savedTask,
         ]),
       );
       setEditingTask(null);

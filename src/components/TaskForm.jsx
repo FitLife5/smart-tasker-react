@@ -10,36 +10,33 @@ function getInitialValues(task) {
 }
 
 function TaskForm({ editingTask, isSaving, isDisabled, onCancel, onSubmit }) {
-  const [values, setValues] = useState(() => getInitialValues(editingTask));
+  const [formValues, setFormValues] = useState(() => getInitialValues(editingTask));
   const [validationMessage, setValidationMessage] = useState("");
 
- function handleChange(event) {
+  function handleChange(event) {
     const { name, value } = event.target;
     if (validationMessage) {
       setValidationMessage("");
     }
-    setValues((currentValues) => ({ ...currentValues, [name]: value }));
+    setFormValues((currentValues) => ({ ...currentValues, [name]: value }));
   }
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const title = values.title.trim();
+    const title = formValues.title.trim();
     if (!title) {
       setValidationMessage("Вкажіть назву завдання.");
       return;
     }
 
-    if (!values.deadline) {
-      setValidationMessage("Оберіть дедлайн.");
-      return;
-    }if (!values.deadline) {
+    if (!formValues.deadline) {
       setValidationMessage("Оберіть дедлайн.");
       return;
     }
 
     const today = new Date().toLocaleDateString("en-CA");
-    if (values.deadline < today) {
+    if (formValues.deadline < today) {
       setValidationMessage("Дедлайн не може бути в минулому.");
       return;
     }
@@ -47,15 +44,15 @@ function TaskForm({ editingTask, isSaving, isDisabled, onCancel, onSubmit }) {
     setValidationMessage("");
     onSubmit({
       title,
-      deadline: values.deadline,
-      status: values.status,
-      notes: values.notes.trim(),
+      deadline: formValues.deadline,
+      status: formValues.status,
+      notes: formValues.notes.trim(),
     });
   }
 
   function handleCancel() {
     setValidationMessage("");
-    setValues(getInitialValues(null));
+    setFormValues(getInitialValues(null));
     onCancel();
   }
 
@@ -69,7 +66,7 @@ function TaskForm({ editingTask, isSaving, isDisabled, onCancel, onSubmit }) {
           name="title"
           onChange={handleChange}
           placeholder="Наприклад, підготувати звіт"
-          value={values.title}
+          value={formValues.title}
         />
       </label>
 
@@ -81,7 +78,7 @@ function TaskForm({ editingTask, isSaving, isDisabled, onCancel, onSubmit }) {
             name="deadline"
             onChange={handleChange}
             type="date"
-            value={values.deadline}
+            value={formValues.deadline}
           />
         </label>
 
@@ -91,7 +88,7 @@ function TaskForm({ editingTask, isSaving, isDisabled, onCancel, onSubmit }) {
             disabled={isDisabled}
             name="status"
             onChange={handleChange}
-            value={values.status}
+            value={formValues.status}
           >
             <option value="нове">Нове</option>
             <option value="в роботі">В роботі</option>
@@ -108,7 +105,7 @@ function TaskForm({ editingTask, isSaving, isDisabled, onCancel, onSubmit }) {
           onChange={handleChange}
           placeholder="Додайте деталі або нагадування"
           rows="3"
-          value={values.notes}
+          value={formValues.notes}
         />
       </label>
 
