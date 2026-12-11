@@ -13,8 +13,11 @@ function TaskForm({ editingTask, isSaving, isDisabled, onCancel, onSubmit }) {
   const [values, setValues] = useState(() => getInitialValues(editingTask));
   const [validationMessage, setValidationMessage] = useState("");
 
-  function handleChange(event) {
+ function handleChange(event) {
     const { name, value } = event.target;
+    if (validationMessage) {
+      setValidationMessage("");
+    }
     setValues((currentValues) => ({ ...currentValues, [name]: value }));
   }
 
