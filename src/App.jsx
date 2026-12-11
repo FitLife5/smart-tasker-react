@@ -7,13 +7,16 @@ import "./App.css";
 const TASK_FIELDS = "id, title, deadline, status, notes";
 
 function getErrorMessage(error) {
+  if (error?.code === "PGRST116") {
+    return "Завдання не знайдено. Можливо, воно вже було видалене.";
+  }
+
   if (typeof error?.message === "string") {
     return error.message;
   }
 
   return "Сталася неочікувана помилка. Спробуйте ще раз.";
 }
-
 function sortTasks(tasks) {
   return [...tasks].sort((first, second) =>
     first.deadline.localeCompare(second.deadline),
