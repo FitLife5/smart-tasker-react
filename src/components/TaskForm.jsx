@@ -30,6 +30,15 @@ function TaskForm({ editingTask, isSaving, isDisabled, onCancel, onSubmit }) {
     if (!values.deadline) {
       setValidationMessage("Оберіть дедлайн.");
       return;
+    }if (!values.deadline) {
+      setValidationMessage("Оберіть дедлайн.");
+      return;
+    }
+
+    const today = new Date().toLocaleDateString("en-CA");
+    if (values.deadline < today) {
+      setValidationMessage("Дедлайн не може бути в минулому.");
+      return;
     }
 
     setValidationMessage("");
