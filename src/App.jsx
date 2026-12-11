@@ -19,10 +19,9 @@ function getErrorMessage(error) {
 }
 function sortTasks(tasks) {
   return [...tasks].sort((first, second) =>
-    first.deadline.localeCompare(second.deadline),
+    (first.deadline ?? "").localeCompare(second.deadline ?? ""),
   );
 }
-
 async function fetchTasks() {
   const { data, error } = await supabase
     .from("tasks")
