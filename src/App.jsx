@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import TaskForm from "./components/TaskForm.jsx";
 import TaskList from "./components/TaskList.jsx";
 import { supabase } from "./lib/supabaseClient.js";
-import { askOllama } from "./services/aiService.js";
-import ai1Prompt from "../Prompts/ai1-system.txt?raw";
 import "./App.css";
 
 const TASK_FIELDS = "id, title, deadline, status, notes";
@@ -47,38 +45,6 @@ function App() {
   const [deletingTaskId, setDeletingTaskId] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [formVersion, setFormVersion] = useState(0);
-
-  // Тимчасовий стан для перевірки промпту на 3 прикладах (Крок 5)
-  const [aiTestReply, setAiTestReply] = useState("");
-  const [aiTesting, setAiTesting] = useState(false);
-
-  async function handleTestAi() {
-    setAiTesting(true);
-    setAiTestReply("Тестуємо 3 приклади...");
-
-    const today = new Date().toLocaleDateString("en-CA");
-    const weekday = new Date().toLocaleDateString("uk-UA", { weekday: "long" });
-    const examples = [
-      "Підготувати звіт з практики на завтра",
-      "Купити хліб сьогодні",
-      "Треба якось доробити проєкт",
-    ];
-
-    try {
-      const results = [];
-      for (const text of examples) {
-        const promptInput = `Поточна дата: ${today} (${weekday}).\nТекст користувача: ${text}`;
-        const reply = await askOllama(ai1Prompt, promptInput);
-        console.log(`Вхід: "${text}" -> Відповідь:`, reply);
-        results.push(`"${text}" => ${reply}`);
-      }
-      setAiTestReply(results.join(" | "));
-    } catch (error) {
-      setAiTestReply(`Помилка: ${error.message}`);
-    } finally {
-      setAiTesting(false);
-    }
-  }
 
   const loadTasks = useCallback(async () => {
     if (!supabase) {
@@ -209,22 +175,6 @@ function App() {
         </a>
         <p className="header-note">Ваш день — під контролем</p>
       </header>
-
-      {/* Тимчасова кнопка перевірки промпту AI-1 (видалити в Кроці 8) */}
-      <div
-        className="notice"
-        style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}
-      >
-        <button
-          className="button button-secondary"
-          type="button"
-          onClick={handleTestAi}
-          disabled={aiTesting}
-        >
-          {aiTesting ? "Тестуємо 3 приклади..." : "Тест AI (3 приклади)"}
-        </button>
-        {aiTestReply && <span>{aiTestReply}</span>}
-      </div>
 
       <section className="welcome">
         <div>
