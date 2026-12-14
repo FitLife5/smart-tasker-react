@@ -1,6 +1,27 @@
 import { AI_CONFIG } from "../config/aiConfig.js";
+import ai1PromptTemplate from "../../Prompts/ai1-system.txt?raw";
 
-export async function askOllama(systemInstructions, userText, jsonSchema = null) {
+const TASK_SCHEMA = {
+  type: "object",
+  properties: {
+    title: {
+      type: "string",
+      description: "Short clear task title in Ukrainian",
+    },
+    deadline: {
+      type: "string",
+      description:
+        "Task deadline date in YYYY-MM-DD format, or empty string if not specified",
+    },
+  },
+  required: ["title", "deadline"],
+};
+
+export async function askOllama(
+  systemInstructions,
+  userText,
+  jsonSchema = null,
+) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), AI_CONFIG.timeoutMs);
 
@@ -12,10 +33,10 @@ export async function askOllama(systemInstructions, userText, jsonSchema = null)
         { role: "user", content: userText },
       ],
       stream: false,
-    options: {
-     temperature: AI_CONFIG.temperature,
-     num_predict: 120,
-   },
+      options: {
+        temperature: AI_CONFIG.temperature,
+        num_predict: 120,
+      },
     };
 
     if (jsonSchema) {
@@ -38,4 +59,22 @@ export async function askOllama(systemInstructions, userText, jsonSchema = null)
   } finally {
     clearTimeout(timeoutId);
   }
+}
+
+export async function parseTaskFromText(userText) {
+  const today = new Date().toLocaleDateString("en-CA");
+  const weekday = new Date().toLocaleDateString("uk-UA", { weekday: "long" });
+  const enrichedInput = `Поточна дата: ${today} (${weekday}).\nТекст користувача: ${userText}`;
+
+  const rawContent = await askOllama(
+    ai1PromptTemplate,
+    enrichedInput,
+    TASK_SCHEMA,
+  );
+  const parsed = JSON.parse(rawContent);
+
+  return {
+    title: typeof parsed.title === "string" ? parsed.title.trim() : "",
+    deadline: typeof parsed.deadline === "string" ? parsed.deadline.trim() : "",
+  };
 }
