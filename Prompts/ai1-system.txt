@@ -17,3 +17,5 @@ Output: {"title": "Здати звіт", "deadline": "2026-12-15"}
 
 Input: Current Date: 2026-12-14. Text: Доробити проєкт
 Output: {"title": "Доробити проєкт", "deadline": ""}
+---
+
