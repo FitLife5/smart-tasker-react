@@ -17,11 +17,13 @@ function getErrorMessage(error) {
 
   return "Сталася неочікувана помилка. Спробуйте ще раз.";
 }
+
 function sortTasks(tasks) {
-  return [...tasks].sort((firstTask, secondTask) =>
-    (firstTask.deadline ?? "").localeCompare(secondTask.deadline ?? ""),
+  return [...tasks].sort((first, second) =>
+    (first.deadline ?? "").localeCompare(second.deadline ?? ""),
   );
 }
+
 async function fetchTasks() {
   const { data, error } = await supabase
     .from("tasks")
@@ -50,9 +52,9 @@ function App() {
     }
 
     try {
-      const fetchedTasks = await fetchTasks();
+      const data = await fetchTasks();
       setErrorMessage("");
-      setTasks(fetchedTasks);
+      setTasks(data);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     } finally {
@@ -65,27 +67,27 @@ function App() {
       return undefined;
     }
 
-    let isSubscriptionActive = true;
+    let active = true;
     fetchTasks()
-      .then((fetchedTasks) => {
-        if (isSubscriptionActive) {
-          setTasks(fetchedTasks);
+      .then((data) => {
+        if (active) {
+          setTasks(data);
           setErrorMessage("");
         }
       })
       .catch((error) => {
-        if (isSubscriptionActive) {
+        if (active) {
           setErrorMessage(getErrorMessage(error));
         }
       })
       .finally(() => {
-        if (isSubscriptionActive) {
+        if (active) {
           setLoading(false);
         }
       });
 
     return () => {
-      isSubscriptionActive = false;
+      active = false;
     };
   }, []);
 
@@ -98,7 +100,7 @@ function App() {
     setErrorMessage("");
 
     try {
-      const saveRequest = editingTask
+      const request = editingTask
         ? supabase
             .from("tasks")
             .update(taskValues)
@@ -107,7 +109,7 @@ function App() {
             .single()
         : supabase.from("tasks").insert(taskValues).select(TASK_FIELDS).single();
 
-      const { data: savedTask, error } = await saveRequest;
+      const { data, error } = await request;
 
       if (error) {
         throw error;
@@ -115,8 +117,8 @@ function App() {
 
       setTasks((currentTasks) =>
         sortTasks([
-          ...currentTasks.filter((task) => task.id !== savedTask.id),
-          savedTask,
+          ...currentTasks.filter((task) => task.id !== data.id),
+          data,
         ]),
       );
       setEditingTask(null);
