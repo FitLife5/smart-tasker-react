@@ -12,9 +12,10 @@ export async function askOllama(systemInstructions, userText, jsonSchema = null)
         { role: "user", content: userText },
       ],
       stream: false,
-      options: {
-        temperature: AI_CONFIG.temperature,
-      },
+    options: {
+     temperature: AI_CONFIG.temperature,
+     num_predict: 120,
+   },
     };
 
     if (jsonSchema) {
