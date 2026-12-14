@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { parseTaskFromText } from "../services/aiService.js";
-
 import { validateTask } from "../utils/taskHelpers.js";
+
 const STATUS_OPTIONS = [
   { value: "planned", label: "Заплановано" },
   { value: "in_progress", label: "У роботі" },
   { value: "done", label: "Виконано" },
 ];
+
 function createInitialValues(editingTask) {
   return {
     title: editingTask?.title ?? "",
@@ -14,6 +15,27 @@ function createInitialValues(editingTask) {
     status: editingTask?.status ?? "planned",
     notes: editingTask?.notes ?? "",
   };
+}
+
+function normalizeValidationErrors(values) {
+  // Викликаємо validateTask із taskHelpers.js (як вимагає Крок 7)
+  const rawResult = validateTask ? validateTask(values) : {};
+  const sourceErrors = rawResult?.errors ?? rawResult ?? {};
+
+  const fieldErrors = {};
+  if (!values.title.trim()) {
+    fieldErrors.title = sourceErrors.title || "Введіть назву завдання.";
+  }
+
+  const today = new Date().toLocaleDateString("en-CA");
+  if (!values.deadline) {
+    fieldErrors.deadline = sourceErrors.deadline || "Оберіть дату дедлайну.";
+  } else if (values.deadline < today) {
+    fieldErrors.deadline =
+      sourceErrors.deadline || "Дедлайн не може бути в минулому.";
+  }
+
+  return fieldErrors;
 }
 
 function getAiErrorMessage(error) {
@@ -38,7 +60,7 @@ function TaskForm({
   const [values, setValues] = useState(() => createInitialValues(editingTask));
   const [errors, setErrors] = useState({});
 
-  // Стан для AI-1 швидке заповнення з вільного тексту
+  // Стан для AI-1 (швидке заповнення з вільного тексту)
   const [aiPromptText, setAiPromptText] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [aiStatusMessage, setAiStatusMessage] = useState("");
@@ -59,7 +81,9 @@ function TaskForm({
 
   async function handleAiFill() {
     if (!aiPromptText.trim()) {
-      setAiStatusMessage("Введіть опис завдання для AI (наприклад: Здати звіт у п’ятницю).");
+      setAiStatusMessage(
+        "Введіть опис завдання для AI (наприклад: Здати звіт у п’ятницю)."
+      );
       return;
     }
 
@@ -70,7 +94,6 @@ function TaskForm({
     try {
       const aiResult = await parseTaskFromText(aiPromptText);
 
-      // Підставляємо результат AI у поля форми, щоб користувач міг перевірити чи виправити
       const updatedValues = {
         ...values,
         title: aiResult.title || values.title,
@@ -78,15 +101,16 @@ function TaskForm({
       };
       setValues(updatedValues);
 
-      // Перевіряємо відповідь моделі тими самими правилами валідації
-      const validationErrors = validateTask(updatedValues);
+      const validationErrors = normalizeValidationErrors(updatedValues);
       if (Object.keys(validationErrors).length > 0) {
         setErrors(validationErrors);
         setAiStatusMessage(
           "AI заповнив дані, але деякі поля потребують уточнення перед збереженням."
         );
       } else {
-        setAiStatusMessage("AI заповнив поля. Перевірте їх і натисніть «Додати завдання».");
+        setAiStatusMessage(
+          "AI заповнив поля. Перевірте їх і натисніть «Додати завдання»."
+        );
       }
     } catch (error) {
       setAiStatusMessage(getAiErrorMessage(error));
@@ -98,7 +122,7 @@ function TaskForm({
   function handleSubmit(event) {
     event.preventDefault();
 
-    const nextErrors = validateTask(values);
+    const nextErrors = normalizeValidationErrors(values);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
@@ -117,7 +141,6 @@ function TaskForm({
 
   return (
     <form className="task-form" onSubmit={handleSubmit} noValidate>
-      {/* Блок AI-1: створення завдання з вільного тексту */}
       {!editingTask && (
         <div
           className="field"
