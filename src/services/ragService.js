@@ -1,5 +1,6 @@
 import { AI_CONFIG } from "../config/aiConfig";
 import { supabase } from "../lib/supabaseClient";
+import systemPromptText from "../../Prompts/ai2-system.txt?raw";
 
 // Формування тексту фрагмента (Назва + дедлайн + статус)
 export function formatTaskFragment(task) {
@@ -34,6 +35,11 @@ export async function createEmbedding(text) {
     }
 
     return vector;
+  } catch (err) {
+    if (err.name === "AbortError") {
+      throw new Error("Перевищено час очікування від моделі embeddings (Ollama)");
+    }
+    throw err;
   } finally {
     clearTimeout(timer);
   }
@@ -69,5 +75,76 @@ export async function deleteTaskIndex(recordId) {
 export async function reindexAllTasks(tasks) {
   for (const task of tasks) {
     await indexTask(task);
+  }
+}
+
+//  Векторний пошук top-k найближчих записів через pgvector у Supabase
+export async function searchTasksByVector(question, k = 3) {
+  const queryEmbedding = await createEmbedding(question);
+
+  const { data, error } = await supabase.rpc("match_records", {
+    query_embedding: queryEmbedding,
+    match_count: k,
+  });
+
+  if (error) {
+    throw new Error(`Помилка пошуку в базі даних: ${error.message}`);
+  }
+
+  return data || [];
+}
+
+// Крок 7: Генерація відповіді на основі знайденого контексту (RAG)
+export async function askRagAssistant(question) {
+  const found = await searchTasksByVector(question, 4);
+
+  if (!found.length) {
+    return {
+      answer: "У ваших записах не знайдено інформації для відповіді на це запитання.",
+      sources: [],
+    };
+  }
+
+  const context = found
+    .map((item, idx) => `[${idx + 1}] ${item.content}`)
+    .join("\n");
+
+  const userMessage = `CONTEXT:\n${context}\n\nQUESTION: ${question}`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), AI_CONFIG.timeoutMs);
+
+  try {
+    const response = await fetch(`${AI_CONFIG.endpoint}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: AI_CONFIG.model,
+        messages: [
+          { role: "system", content: systemPromptText },
+          { role: "user", content: userMessage },
+        ],
+        stream: false,
+        options: { temperature: 0.1 },
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`Помилка локальної моделі Ollama: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return {
+      answer: data.message?.content?.trim() || "Порожня відповідь моделі.",
+      sources: found,
+    };
+  } catch (err) {
+    if (err.name === "AbortError") {
+      throw new Error("Перевищено час очікування відповіді від Ollama");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
 }
