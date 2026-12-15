@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
+import RagAssistant from "./components/RagAssistant.jsx";
 import TaskForm from "./components/TaskForm.jsx";
 import TaskList from "./components/TaskList.jsx";
 import { supabase } from "./lib/supabaseClient.js";
+import { deleteTaskIndex, indexTask } from "./services/ragService.js";
 import "./App.css";
 
 const TASK_FIELDS = "id, title, deadline, status, notes";
@@ -123,6 +125,13 @@ function App() {
       );
       setEditingTask(null);
       setFormVersion((version) => version + 1);
+
+      // Автоматичне створення або оновлення embedding у pgvector
+      try {
+        await indexTask(data);
+      } catch (indexError) {
+        console.warn("Не вдалося оновити векторний індекс завдання:", indexError);
+      }
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     } finally {
@@ -151,6 +160,13 @@ function App() {
 
       if (editingTask?.id === task.id) {
         setEditingTask(null);
+      }
+
+      // Видалення вектора з таблиці record_embeddings
+      try {
+        await deleteTaskIndex(task.id);
+      } catch (indexError) {
+        console.warn("Не вдалося видалити векторний індекс завдання:", indexError);
       }
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
@@ -257,6 +273,8 @@ function App() {
           )}
         </section>
       </div>
+
+      {supabase && <RagAssistant tasks={tasks} />}
 
       <footer className="app-footer">
         <span>Менше хаосу — більше зробленого.</span>
