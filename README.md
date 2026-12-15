@@ -17,3 +17,42 @@ AI-сервіс: Зовнішня мовна модель (LLM API — Gemini AP
 2. Завантажте мовну модель `llama3.2`:
    ```bash
    ollama pull llama3.2
+
+### Налаштування AI-2 (RAG та векторний пошук)
+
+1. **Завантаження моделі embeddings в Ollama:**
+   ```bash
+   ollama pull embeddinggemma
+
+### Налаштування таблиці record_embeddings та функції пошуку у Supabase (SQL Editor):
+   CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE IF NOT EXISTS record_embeddings (
+  record_id bigint PRIMARY KEY REFERENCES tasks(id) ON DELETE CASCADE,
+  content text NOT NULL,
+  embedding vector(768) NOT NULL
+);
+
+ALTER TABLE record_embeddings ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow all access to record_embeddings"
+ON record_embeddings FOR ALL
+TO anon, authenticated
+USING (true)
+WITH CHECK (true);
+
+CREATE OR REPLACE FUNCTION public.match_records (
+  query_embedding float8[],
+  match_count int DEFAULT 3
+)
+RETURNS TABLE (
+  record_id bigint,
+  content text,
+  similarity float
+)
+LANGUAGE sql STABLE
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$ SELECT re.record_id, re.content, 1 - (re.embedding <=> query_embedding::vector(768)) AS similarity FROM public.record_embeddings re ORDER BY re.embedding <=> query_embedding::vector(768) LIMIT match_count; $$;
+
+sі
