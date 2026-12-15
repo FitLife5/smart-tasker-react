@@ -96,7 +96,7 @@ export async function searchTasksByVector(question, k = 3) {
 
 // Крок 7: Генерація відповіді на основі знайденого контексту (RAG)
 export async function askRagAssistant(question) {
-  const found = await searchTasksByVector(question, 4);
+  const found = await searchTasksByVector(question, 3);
 
   if (!found.length) {
     return {
@@ -125,7 +125,11 @@ export async function askRagAssistant(question) {
           { role: "user", content: userMessage },
         ],
         stream: false,
-        options: { temperature: 0.1 },
+        options: {
+          temperature: 0.1,
+          repeat_penalty: 1.25,
+          num_predict: 200,
+        },
       }),
       signal: controller.signal,
     });
