@@ -116,7 +116,7 @@ async function executeTool(name, args, actionsLog) {
       return "Error: title is required and must be at least 3 characters long.";
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
-      return "Error: deadline is required in format yyyy-MM-dd.";
+     return `Created task id=${data.id}: "${data.title}" (deadline: ${data.deadline}).`;
     }
 
     // Захист від створення дублікатів
@@ -179,9 +179,12 @@ export async function runTaskAgent(userText) {
           messages,
           tools: AGENT_TOOLS_SCHEMA,
           stream: false,
-          options: {
-            temperature: 0.1,
-            repeat_penalty: 1.2,
+      options: {
+  temperature: 0.1,
+  repeat_penalty: 1.2,
+  num_predict: 600,
+
+
           },
         }),
         signal: controller.signal,
