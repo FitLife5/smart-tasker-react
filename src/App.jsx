@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import RagAssistant from "./components/RagAssistant.jsx";
+import TaskAgent from "./components/TaskAgent.jsx";
 import TaskForm from "./components/TaskForm.jsx";
 import TaskList from "./components/TaskList.jsx";
 import { supabase } from "./lib/supabaseClient.js";
@@ -275,6 +276,7 @@ function App() {
       </div>
 
       {supabase && <RagAssistant tasks={tasks} />}
+      {supabase && <TaskAgent onTasksChanged={loadTasks} />}
 
       <footer className="app-footer">
         <span>Менше хаосу — більше зробленого.</span>
