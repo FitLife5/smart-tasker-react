@@ -2,6 +2,46 @@ import { AI_CONFIG } from "../config/aiConfig";
 
 const MAX_RETRIES = 2;
 const ATTEMPT_TIMEOUT_MS = 90000;
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW_MS = 60000;
+const MAX_INPUT_LENGTH = 1000;
+
+let requestTimestamps = [];
+
+// Обмеження частоти запитів (до 10 запитів на хвилину)
+function checkRateLimit() {
+  const now = Date.now();
+  requestTimestamps = requestTimestamps.filter(
+    (time) => now - time < RATE_LIMIT_WINDOW_MS
+  );
+
+  if (requestTimestamps.length >= RATE_LIMIT_MAX) {
+    const error = new Error("Забагато запитів, спробуйте за хвилину.");
+    error.status = 429;
+    throw error;
+  }
+
+  requestTimestamps.push(now);
+}
+
+// Перевірка довжини вводу користувача
+function checkInputLength(messages) {
+  if (!Array.isArray(messages)) return;
+
+  for (const msg of messages) {
+    if (
+      msg.role === "user" &&
+      typeof msg.content === "string" &&
+      msg.content.length > MAX_INPUT_LENGTH
+    ) {
+      const error = new Error(
+        `Текст занадто довгий (максимум ${MAX_INPUT_LENGTH} символів).`
+      );
+      error.status = 400;
+      throw error;
+    }
+  }
+}
 
 export async function callOllamaChat({
   feature = "ai",
@@ -10,6 +50,9 @@ export async function callOllamaChat({
   maxOutputTokens = 500,
   temperature = 0.1,
 }) {
+  checkInputLength(messages);
+  checkRateLimit();
+
   let lastError = null;
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
@@ -46,7 +89,8 @@ export async function callOllamaChat({
       return await response.json();
     } catch (err) {
       lastError = err;
-      if (err.status && [400, 401, 404].includes(err.status)) {
+      // Не повторюємо помилки клієнта та перевищення ліміту (400, 401, 404, 429)
+      if (err.status && [400, 401, 404, 429].includes(err.status)) {
         throw err;
       }
       if (attempt < MAX_RETRIES) {
