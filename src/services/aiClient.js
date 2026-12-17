@@ -8,6 +8,12 @@ const MAX_INPUT_LENGTH = 1000;
 
 let requestTimestamps = [];
 
+// Захисне обгортання даних тегами (захист від prompt injection)
+export function wrapPromptData(tag, text) {
+  const safeText = String(text ?? "").replaceAll(`</${tag}>`, "");
+  return `<${tag}>\n${safeText}\n</${tag}>`;
+}
+
 // Обмеження частоти запитів (до 10 запитів на хвилину)
 function checkRateLimit() {
   const now = Date.now();
