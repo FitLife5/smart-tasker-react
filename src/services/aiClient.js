@@ -7,7 +7,7 @@ const RATE_LIMIT_WINDOW_MS = 60000;
 
 let requestTimestamps = [];
 
-// Обмеження частоти запитів (Rate Limiting: до 10 запитів на хвилину)
+// Обмеження частоти запитів Rate Limiting: до 10 запитів на хвилину
 function checkRateLimit() {
   const now = Date.now();
   requestTimestamps = requestTimestamps.filter(
@@ -21,7 +21,7 @@ function checkRateLimit() {
   requestTimestamps.push(now);
 }
 
-// Захисне обгортання даних тегами (Prompt Injection Protection)
+// Захисне обгортання даних тегами 
 export function wrapPromptData(tag, text) {
   const safeText = String(text ?? "").replaceAll(`</${tag}>`, "");
   return `<${tag}>\n${safeText}\n</${tag}>`;

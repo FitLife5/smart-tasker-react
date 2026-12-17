@@ -1,6 +1,6 @@
-import { AI_CONFIG } from "../config/aiConfig";
 import { supabase } from "../lib/supabaseClient";
 import { indexTask } from "./ragService";
+import { callOllamaChat, wrapPromptData } from "./aiClient";
 import agentSystemPrompt from "../../Prompts/ai3-system.txt?raw";
 
 const MAX_STEPS = 5;
@@ -116,7 +116,7 @@ async function executeTool(name, args, actionsLog) {
       return "Error: title is required and must be at least 3 characters long.";
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
-     return `Created task id=${data.id}: "${data.title}" (deadline: ${data.deadline}).`;
+      return "Error: deadline is required in format yyyy-MM-dd.";
     }
 
     // Захист від створення дублікатів
@@ -144,14 +144,14 @@ async function executeTool(name, args, actionsLog) {
       return `Error: database insert failed (${error.message})`;
     }
 
-    // Оновлюємо векторний індекс (з дня 5), щоб нове завдання шукалося через RAG
+    // Оновлюємо векторний індекс , щоб нове завдання шукалося через RAG
     try {
       await indexTask(data);
     } catch (e) {
       console.warn("Не вдалося проіндексувати створене агентом завдання:", e);
     }
 
-    return `Created task id=${data.id}: "${data.title}" (deadline: ${data.deadline}). If all requested tasks are created, stop calling tools and write the final answer in Ukrainian.`;
+    return `Created task id=${data.id}: "${data.title}" (deadline: ${data.deadline}).`;
   }
 
   return `Error: unknown tool "${name}". Deletion or unsupported operations are forbidden.`;
@@ -159,50 +159,25 @@ async function executeTool(name, args, actionsLog) {
 
 // Головний цикл агента (обмежений MAX_STEPS = 5 кроками)
 export async function runTaskAgent(userText) {
+  if (!userText || userText.length > 1000) {
+    throw new Error("Запит занадто довгий (максимум 1000 символів).");
+  }
+
   const actions = [];
   const messages = [
     { role: "system", content: agentSystemPrompt },
-    { role: "user", content: userText },
+    { role: "user", content: wrapPromptData("user_request", userText) },
   ];
 
   for (let step = 0; step < MAX_STEPS; step++) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 60000);
+    const data = await callOllamaChat({
+      feature: "ai-3",
+      messages,
+      tools: AGENT_TOOLS_SCHEMA,
+      maxOutputTokens: 600,
+      temperature: 0.1,
+    });
 
-    let response;
-    try {
-      response = await fetch(`${AI_CONFIG.endpoint}/api/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: AI_CONFIG.model,
-          messages,
-          tools: AGENT_TOOLS_SCHEMA,
-          stream: false,
-      options: {
-  temperature: 0.1,
-  repeat_penalty: 1.2,
-  num_predict: 600,
-
-
-          },
-        }),
-        signal: controller.signal,
-      });
-    } catch (err) {
-      if (err.name === "AbortError") {
-        throw new Error("Перевищено час очікування локальної моделі Ollama");
-      }
-      throw new Error("AI-сервіс (Ollama) недоступний");
-    } finally {
-      clearTimeout(timer);
-    }
-
-    if (!response.ok) {
-      throw new Error(`Помилка Ollama: ${response.status}`);
-    }
-
-    const data = await response.json();
     const assistantMessage = data.message;
     messages.push(assistantMessage);
 
@@ -216,7 +191,7 @@ export async function runTaskAgent(userText) {
       };
     }
 
-    // Виконуємо кожен запитаний інструмент і додаємо результат у повідомлення з роллю "tool"
+    // Виконуємо кожен запитаний інструмент і обгортаємо результат у тег tool_result
     for (const call of toolCalls) {
       const fnName = call.function?.name;
       const fnArgs = call.function?.arguments || {};
@@ -224,7 +199,7 @@ export async function runTaskAgent(userText) {
 
       messages.push({
         role: "tool",
-        content: String(toolOutput),
+        content: wrapPromptData("tool_result", String(toolOutput)),
       });
     }
   }
