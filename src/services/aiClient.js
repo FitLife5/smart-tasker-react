@@ -53,6 +53,7 @@ export async function callOllamaChat({
   checkInputLength(messages);
   checkRateLimit();
 
+  const startTime = performance.now();
   let lastError = null;
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
@@ -86,11 +87,25 @@ export async function callOllamaChat({
         throw new Error(`HTTP ${response.status}`);
       }
 
-      return await response.json();
+      const data = await response.json();
+      const durationMs = Math.round(performance.now() - startTime);
+
+      // Структурований лог без паролів і тексту користувача
+      console.info(
+        `[AI LOG] feature=${feature} | ms=${durationMs} | in_tokens=${
+          data.prompt_eval_count ?? "n/a"
+        } | out_tokens=${data.eval_count ?? "n/a"} | status=ok`
+      );
+
+      return data;
     } catch (err) {
       lastError = err;
       // Не повторюємо помилки клієнта та перевищення ліміту (400, 401, 404, 429)
       if (err.status && [400, 401, 404, 429].includes(err.status)) {
+        const durationMs = Math.round(performance.now() - startTime);
+        console.error(
+          `[AI LOG] feature=${feature} | ms=${durationMs} | status=error | code=${err.status}`
+        );
         throw err;
       }
       if (attempt < MAX_RETRIES) {
@@ -100,6 +115,13 @@ export async function callOllamaChat({
       clearTimeout(timer);
     }
   }
+
+  const durationMs = Math.round(performance.now() - startTime);
+  console.error(
+    `[AI LOG] feature=${feature} | ms=${durationMs} | status=error | reason=${
+      lastError?.message || "unknown"
+    }`
+  );
 
   const serviceError = new Error(
     "AI-функція тимчасово недоступна, решта застосунку працює."
