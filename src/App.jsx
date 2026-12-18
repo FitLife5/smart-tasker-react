@@ -209,9 +209,11 @@ function App() {
 
       {!supabase && (
         <div className="notice notice-error" role="alert">
-          Додайте <code>VITE_SUPABASE_URL</code> і{" "}
-          <code>VITE_SUPABASE_ANON_KEY</code> у файл <code>.env</code>, щоб
-          підключити список завдань.
+          <span>
+            Додайте <code>VITE_SUPABASE_URL</code> і{" "}
+            <code>VITE_SUPABASE_ANON_KEY</code> у файл <code>.env</code>, щоб
+            підключити список завдань.
+          </span>
         </div>
       )}
 
@@ -275,8 +277,18 @@ function App() {
         </section>
       </div>
 
-      {supabase && <RagAssistant tasks={tasks} />}
-      {supabase && <TaskAgent onTasksChanged={loadTasks} />}
+      {supabase && (
+        <section className="ai-section" aria-label="AI-інструменти">
+          <div className="ai-grid">
+            <div className="panel ai-panel">
+              <RagAssistant tasks={tasks} />
+            </div>
+            <div className="panel ai-panel">
+              <TaskAgent onTasksChanged={loadTasks} />
+            </div>
+          </div>
+        </section>
+      )}
 
       <footer className="app-footer">
         <span>Менше хаосу — більше зробленого.</span>

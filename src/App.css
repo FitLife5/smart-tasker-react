@@ -1,119 +1,197 @@
-.app-shell {
-  width: min(1120px, 100%);
-  margin: 0 auto;
-  padding: 0 42px;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+  --danger: #dc2626;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+* {
   box-sizing: border-box;
 }
 
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Шапка */
 .app-header {
-  min-height: 84px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #e8eaf0;
+  padding: 12px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #20233a;
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -0.5px;
   text-decoration: none;
-}
-
-.brand-mark,
-.heading-icon,
-.empty-icon {
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: #6658d3;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 .header-note {
-  color: #83869a;
-  font-size: 13px;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
 }
 
+/* Вітальний блок (Hero) */
 .welcome {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 54px 0 36px;
-  text-align: left;
+  padding: 28px 32px;
+  background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+  border: 1px solid #dbeafe;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
 }
 
 .eyebrow {
-  margin: 0 0 10px;
-  color: #7064d1;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.35px;
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
 }
 
 .welcome h1 {
-  margin: 0;
-  color: #20233a;
-  font-size: clamp(32px, 4vw, 43px);
-  font-weight: 750;
-  letter-spacing: -1.6px;
-  line-height: 1.1;
+  margin: 0 0 8px;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
 }
 
 .welcome-copy {
-  margin-top: 12px;
-  color: #777b8f;
-  font-size: 15px;
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text-muted);
+  max-width: 540px;
 }
 
 .task-count {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex: 0 0 auto;
-  padding: 12px 16px;
-  border: 1px solid #e8e7f3;
-  border-radius: 12px;
-  background: #fff;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid #dbeafe;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .task-count-number {
-  color: #6658d3;
-  font-size: 22px;
-  font-weight: 750;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--primary);
 }
 
 .task-count-label {
-  color: #777b8f;
-  font-size: 12px;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
+/* Повідомлення про помилку */
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+}
+
+.notice-error {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+}
+
+.text-button {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+}
+
+/* Основна робоча сітка (Форма + Список) */
 .workspace {
   display: grid;
-  grid-template-columns: minmax(290px, 0.78fr) minmax(0, 1.22fr);
+  grid-template-columns: 380px 1fr;
+  gap: 24px;
   align-items: start;
-  gap: 22px;
-  text-align: left;
 }
 
+/* Панелі */
 .panel {
-  min-width: 0;
-  padding: 26px;
-  border: 1px solid #e8eaf0;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 8px 26px rgba(37, 39, 67, 0.035);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
 }
 
 .panel-heading {
@@ -121,398 +199,261 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 24px;
-}
-
-.panel-heading .eyebrow {
-  margin-bottom: 5px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
 }
 
 .panel-heading h2 {
   margin: 0;
-  color: #25283e;
-  font-size: 19px;
+  font-size: 1.2rem;
   font-weight: 700;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.015em;
 }
 
 .heading-icon,
 .list-count {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
-  border-radius: 11px;
-}
-
-.heading-icon {
-  font-size: 23px;
-  font-weight: 300;
-}
-
-.list-count {
-  display: grid;
-  place-items: center;
-  color: #6258bd;
-  background: #f0effb;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
   font-weight: 700;
-}
-
-.task-form {
-  display: grid;
-  gap: 17px;
-}
-
-.field {
-  display: grid;
-  gap: 7px;
-  color: #44475d;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.field input,
-.field select,
-.field textarea {
-  width: 100%;
-  min-height: 42px;
-  padding: 10px 12px;
-  box-sizing: border-box;
-  border: 1px solid #e2e4eb;
-  border-radius: 8px;
-  outline: none;
-  background: #fff;
-  color: #282b40;
-  font: inherit;
-  font-size: 13px;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.field textarea {
-  min-height: 84px;
-  resize: vertical;
-}
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-  border-color: #887ee1;
-  box-shadow: 0 0 0 3px rgba(102, 88, 211, 0.12);
-}
-
-.field input::placeholder,
-.field textarea::placeholder {
-  color: #a5a7b5;
-  font-weight: 400;
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.optional {
-  color: #a0a2af;
-  font-weight: 400;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 9px;
-  margin-top: 2px;
-}
-
-.button {
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
-}
-
-.button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-.button:disabled,
-.icon-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-}
-
-.button-primary {
-  color: #fff;
-  background: #6658d3;
-}
-
-.button-primary:hover:not(:disabled) {
-  background: #5749c2;
-}
-
-.button-secondary {
-  border-color: #e2e4eb;
-  color: #5d6073;
-  background: #fff;
-}
-
-.form-error {
-  color: #bd414c;
-  font-size: 12px;
+  font-size: 0.95rem;
 }
 
 .list-message {
-  padding: 28px 0;
-  color: #85889a;
-  text-align: center;
-  font-size: 13px;
-}
-
-.empty-state {
-  display: grid;
-  justify-items: center;
-  padding: 44px 20px 34px;
-  text-align: center;
-}
-
-.empty-icon {
-  width: 42px;
-  height: 42px;
-  margin-bottom: 15px;
-  border-radius: 14px;
-  background: #f0effb;
-  color: #7064d1;
-  font-size: 20px;
-}
-
-.empty-state h3 {
-  margin: 0 0 7px;
-  color: #373a50;
-  font-size: 14px;
-}
-
-.empty-state p {
-  max-width: 240px;
-  color: #898c9d;
-  font-size: 12px;
-}
-
-.task-list {
-  display: grid;
-  gap: 11px;
   margin: 0;
-  padding: 0;
-  list-style: none;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--surface-subtle);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border);
 }
 
-.task-card {
+/* AI-секція (дві колонки поруч) */
+.ai-section {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 16px;
-  padding: 16px;
-  border: 1px solid #ececf2;
-  border-radius: 11px;
-  background: #fff;
 }
 
-.task-card-main {
-  min-width: 0;
+.ai-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: stretch;
 }
 
-.task-title-row {
+.ai-panel {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
 }
 
-.task-title-row h3 {
-  margin: 0;
-  color: #2e3148;
-  font-size: 14px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
+/* Базові стилі полів вводу та кнопок усередині панелей */
+.panel input[type="text"],
+.panel input[type="date"],
+.panel select,
+.panel textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 8px;
-  border-radius: 20px;
-  background: #f1efff;
-  color: #6558c7;
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
+.panel input:focus,
+.panel select:focus,
+.panel textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
-.status-у-процесі {
-  background: #fff5e5;
-  color: #a26a11;
-}
-
-.status-виконано {
-  background: #eaf7f0;
-  color: #368257;
-}
-
-.task-deadline {
-  margin-top: 8px;
-  color: #85889a;
-  font-size: 11px;
-}
-
-.task-deadline span {
-  margin-right: 3px;
-  color: #7064d1;
-}
-
-.task-notes {
-  margin-top: 9px;
-  color: #666a7c;
-  font-size: 12px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.task-actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: flex-start;
-  gap: 5px;
-}
-
-.icon-button,
-.text-button {
-  padding: 5px 7px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #6b60c9;
+.panel button {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 650;
+  transition: background-color 0.15s ease, transform 0.05s ease, opacity 0.15s ease;
 }
 
-.icon-button:hover,
-.text-button:hover {
-  background: #f4f2ff;
+.panel button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
-.delete-button {
-  color: #bb5861;
+.panel button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
-.delete-button:hover {
-  background: #fff1f1;
-}
-
-.notice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin: 0 0 20px;
-  padding: 12px 16px;
-  border-radius: 9px;
-  text-align: left;
-  font-size: 13px;
-}
-
-.notice-error {
-  border: 1px solid #f0d7d9;
-  background: #fff7f7;
-  color: #9f3c45;
-}
-
-.notice code {
-  padding: 2px 5px;
-  border-radius: 4px;
-  background: #fae9ea;
-  font-size: 11px;
-}
-
+/* Підвал */
 .app-footer {
   display: flex;
   justify-content: space-between;
-  padding: 28px 0 32px;
-  color: #9a9cac;
-  font-size: 11px;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }
 
-@media (max-width: 760px) {
-  .app-shell {
-    padding: 0 20px;
-  }
-
-  .welcome {
-    padding: 40px 0 26px;
-  }
-
-  .workspace {
+/* Адаптивність для планшетів і телефонів */
+@media (max-width: 960px) {
+  .workspace,
+  .ai-grid {
     grid-template-columns: 1fr;
   }
-
-  .panel {
-    padding: 22px;
-  }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
   .app-shell {
-    padding: 0 15px;
-  }
-
-  .app-header {
-    min-height: 70px;
-  }
-
-  .header-note {
-    font-size: 11px;
+    padding: 16px 12px 32px;
   }
 
   .welcome {
+    flex-direction: column;
     align-items: flex-start;
+    padding: 20px;
   }
 
   .welcome h1 {
-    font-size: 30px;
+    font-size: 1.6rem;
   }
 
-  .welcome-copy {
-    max-width: 250px;
-    font-size: 13px;
-  }
-
-  .task-count {
-    gap: 4px;
-    padding: 8px 10px;
-  }
-
-  .task-count-label {
-    display: none;
+  .app-header,
+  .app-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
 
   .panel {
-    padding: 19px 16px;
+    padding: 18px;
   }
+}/* === КРАСИВИЙ СПИСОК ЗАВДАНЬ ЗІ СКРОЛОМ === */
+.list-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 0 0; /* відступ справа, щоб текст не ліпився до скролбара */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 460px; /* фіксована висота списку */
+  overflow-y: auto;  /* з'являється скрол збоку */
+}
 
-  .form-row {
-    grid-template-columns: 1fr;
-  }
+/* Тонкий сучасний скролбар */
+.list-panel ul::-webkit-scrollbar {
+  width: 6px;
+}
 
-  .task-card {
-    flex-direction: column;
-    gap: 10px;
-  }
+.list-panel ul::-webkit-scrollbar-track {
+  background: var(--surface-subtle);
+  border-radius: 999px;
+}
 
-  .task-actions {
-    justify-content: flex-end;
-  }
+.list-panel ul::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.list-panel ul::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Окрема картка завдання */
+.list-panel li {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.list-panel li:hover {
+  background: var(--surface);
+  border-color: #cbd5e1;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Відступи для тексту всередині картки */
+.list-panel li h3,
+.list-panel li p {
+  margin: 0 0 6px;
+}
+
+/* === ГАРНІ КНОПКИ «РЕДАГУВАТИ» ТА «ВИДАЛИТИ» === */
+.list-panel li button {
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  margin-top: 8px;
+  margin-right: 8px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: all 0.15s ease;
+}
+
+/* Перша кнопка (Редагувати) — акцентна синя */
+.list-panel li button:first-of-type {
+  background: var(--primary-soft);
+  border-color: #bfdbfe;
+  color: var(--primary);
+}
+
+.list-panel li button:first-of-type:hover:not(:disabled) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+/* Друга кнопка (Видалити) — акуратна червона */
+.list-panel li button:last-of-type {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.list-panel li button:last-of-type:hover:not(:disabled) {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}/* === ВИПРАВЛЕННЯ AI-ПАНЕЛЕЙ (RagAssistant і TaskAgent) === */
+.ai-panel button {
+  padding: 10px 18px;
+  background: var(--primary);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ai-panel button:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+/* Робимо блок відповіді AI світлим і контрастним */
+.ai-panel > div,
+.ai-panel section,
+.ai-panel pre,
+.ai-panel [style*="background"] {
+  background: var(--surface-subtle) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md);
 }
